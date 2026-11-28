@@ -190,4 +190,45 @@ relatorio/               relatório em PDF
 
 ## Materiais consultados
 
-- *(a preencher)*
+### C++ e estruturas de dados
+
+- [cppreference — expressão `new`](https://en.cppreference.com/w/cpp/language/new):
+  alocação dinâmica (vetor de peças, pixels da imagem).
+- [LearnCpp — arrays alocados dinamicamente](https://www.learncpp.com/cpp-tutorial/dynamically-allocating-arrays/):
+  `new[]` e `delete[]` com tamanho definido durante a execução.
+- Contêineres da biblioteca padrão, consultados **só para comparar** com as
+  estruturas implementadas à mão no projeto (o código não os usa):
+  [`std::vector`](https://en.cppreference.com/w/cpp/container/vector),
+  [`std::queue`](https://en.cppreference.com/w/cpp/container/queue) (Fila / FIFO),
+  [`std::stack`](https://en.cppreference.com/w/cpp/container/stack) (Pilha / LIFO),
+  [`std::list`](https://en.cppreference.com/w/cpp/container/list) (lista duplamente encadeada),
+  [`std::unordered_set`](https://en.cppreference.com/w/cpp/container/unordered_set) (tabela hash de estados visitados).
+
+### O quebra-cabeça
+
+- [RMIT Learning Lab — N-Puzzle](https://learninglab.rmit.edu.au/Toolbox/AI-Search/2015/index.html):
+  visualização interativa de BFS, A* e heurísticas (incluindo Manhattan) no 8-puzzle.
+- [Wolfram MathWorld — 15 Puzzle](https://mathworld.wolfram.com/15Puzzle.html):
+  história e critério de solubilidade por paridade.
+- [Wikipedia — 15 puzzle](https://en.wikipedia.org/wiki/15_puzzle):
+  regras, paridade e dificuldade de achar a solução mínima.
+
+### Busca em largura (BFS)
+
+- [MIT 6.006 (2020) — Recitation 9: grafos e BFS](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6afd7e9a85d7d36e204533569f9fccf6_MIT6_006S20_r09.pdf):
+  busca por níveis e caminho mais curto em número de arestas.
+- [MIT 6.006 — aula em vídeo "9. Breadth-First Search"](https://www.youtube.com/watch?v=oFVYVzlvk9c).
+
+### A* e heurísticas
+
+- [Stanford — A*](https://cs.stanford.edu/people/eroberts/courses/soco/projects/intelligent-search/astar.html):
+  f = g + h, listas aberta e fechada, admissibilidade.
+- [Stanford CS 221 — resumo de modelos baseados em estados](https://stanford.edu/~shervine/teaching/cs-221/cheatsheet-states-models/):
+  BFS, custo uniforme, A* e heurísticas.
+- [MIT 16.410 — notas sobre busca](https://web.mit.edu/16.410/www/lectures_fall04/l6_informed-search-notes.pdf):
+  busca de custo uniforme, Dijkstra e busca informada.
+
+### Formato de imagem
+
+- [Netpbm — especificação do formato PPM](https://netpbm.sourceforge.net/doc/ppm.html):
+  cabeçalho (`P3`/`P6`, largura, altura, maxval) e pixels RGB.
