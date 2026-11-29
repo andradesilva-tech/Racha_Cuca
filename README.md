@@ -8,7 +8,7 @@ final são salvas em arquivo.
 ## Autor
 
 João Marcos Andrade e Silva — Matrícula: `9945`
-Gabriel de Sousa Siqueira - Matrícula: `99456`
+Gabriel de Sousa Siqueira - Matrícula: `9946`
 
 ## Requisitos e dependências
 
