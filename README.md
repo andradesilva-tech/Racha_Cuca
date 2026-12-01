@@ -44,7 +44,7 @@ O executável `racha_cuca` e os executáveis de teste são gerados em `build/`.
 ```sh
 mkdir build
 cd codigo
-g++ -std=c++14 -O2 -Wall -Wextra -o ../build/racha_cuca main.cpp Tabuleiro.cpp Fila.cpp Pilha.cpp TabelaHash.cpp ListaOrdenada.cpp Solucionador.cpp Imagem.cpp Entrada.cpp
+g++ -std=c++14 -O2 -Wall -Wextra -o ../build/racha_cuca main.cpp Tabuleiro.cpp Fila.cpp Pilha.cpp TabelaHash.cpp Solucionador.cpp Imagem.cpp Entrada.cpp
 ```
 
 ## Como executar
@@ -103,9 +103,16 @@ Imagem do estado final salva em estado_final.ppm
 
 | N | Estratégia | Estruturas usadas | Solução mínima? |
 |---|---|---|---|
-| 2 e 3 | Busca em largura (BFS) | Fila, Tabela Hash, Pilha | sim |
-| 4 | A* com distância de Manhattan | Lista ordenada, Tabela Hash, Pilha | sim |
-| 5 e 6 | Estratégia por camadas | BFS reduzida (Fila, Tabela Hash, Pilha) | não |
+| 2 e 3 | Busca em largura (BFS) completa | Fila, Tabela Hash, Pilha | sim |
+| 4, 5 e 6 | Estratégia por camadas | BFS reduzida (Fila, Tabela Hash, Pilha) | não |
+
+Toda a solução é feita com **busca em largura**. No 2×2 e no 3×3, a BFS
+percorre o espaço de estados inteiro (o 3×3 tem 181.440 estados alcançáveis).
+A partir do 4×4 isso não cabe na memória (o 4×4 tem cerca de 10 trilhões de
+estados), então o tabuleiro é resolvido por partes: a linha de cima e a coluna
+da esquerda são arrumadas e travadas, e o processo se repete no tabuleiro
+menor que sobra. Cada encaixe é uma BFS pequena, que só acompanha o vazio e as
+peças que estão sendo encaixadas.
 
 ## Imagens
 
@@ -130,7 +137,7 @@ escolha o nome terminado em `.ppm` e, na janela seguinte, marque **ASCII**.
 ctest --test-dir build --output-on-failure
 ```
 
-São 9 executáveis de teste:
+São 8 executáveis de teste:
 
 | Teste (ctest) | Arquivo | O que confere |
 |---|---|---|
@@ -138,8 +145,7 @@ São 9 executáveis de teste:
 | `fila` | `testes_fila.cpp` | ordem FIFO, fila vazia, muitos elementos |
 | `pilha` | `testes_pilha.cpp` | ordem LIFO, inversão de sequência, pilha vazia |
 | `tabela_hash` | `testes_hash.cpp` | inserção/busca, chave repetida, colisões, chaves enormes |
-| `lista_ordenada` | `testes_lista.cpp` | ordenação, empates, ligações `ant`/`prox`, inserções sorteadas |
-| `solucionador` | `testes_solucionador.cpp` | BFS (N=2,3), A* (N=4), camadas (N=5,6): todo movimento válido e tabuleiro resolvido no fim |
+| `solucionador` | `testes_solucionador.cpp` | BFS (N=2,3) e camadas (N=3 a 6): todo movimento válido e tabuleiro resolvido no fim; a BFS nunca é mais longa que o embaralhamento nem que as camadas; `resolver` escolhe a estratégia certa para cada N |
 | `imagem` | `testes_imagem.cpp` | ler/salvar PPM, comentários, arquivo inexistente ou inválido, recorte com e sem sobra, montagem |
 | `entrada` | `testes_entrada.cpp` | textos que não são número (`abc`, `3.5`, vazio...) e N não aceito (1, 0, 7, negativo...) |
 | `integracao` | `testes_integracao.cpp` | fluxo completo para N = 2 a 6 com imagem 125×97 (com sobra): na imagem inicial cada peça, menos a retirada, aparece uma única vez e há um só vazio; todos os movimentos exibidos são válidos; a imagem final é a original reconstruída |
@@ -162,8 +168,7 @@ codigo/
   Fila.{h,cpp}           fila dinâmica (encadeada) de inteiros
   Pilha.{h,cpp}          pilha dinâmica (encadeada) de inteiros
   TabelaHash.{h,cpp}     tabela hash (método da divisão, colisões por encadeamento)
-  ListaOrdenada.{h,cpp}  lista ordenada duplamente encadeada (usada pelo A*)
-  Solucionador.{h,cpp}   BFS, A*, estratégia por camadas
+  Solucionador.{h,cpp}   BFS completa e estratégia por camadas (feita de BFS pequenas)
   Imagem.{h,cpp}         ler/salvar PPM, recortar em N×N, montar a imagem de um tabuleiro
   Entrada.{h,cpp}        validação do texto digitado e do valor de N
   main.cpp               leitura das entradas, solução passo a passo, imagens dos estados
@@ -180,13 +185,9 @@ relatorio/               relatório em PDF
 - Caminhos de arquivo com acento podem falhar no terminal do Windows por
   causa da codificação de caracteres; prefira caminhos relativos, como
   `../imagens/exemplo.ppm`.
-- **A\* no 4×4:** com o embaralhamento usado pelo programa (40 movimentos), a
-  solução sai em menos de 2 segundos nos testes feitos. Em embaralhamentos
-  muito longos, o A* pode passar do limite de 2 milhões de estados; nesse caso
-  o programa avisa e usa a estratégia por camadas (que resolve, mas sem
-  garantir o número mínimo de movimentos).
-- A **estratégia por camadas** (N = 5 e 6) é rápida, mas não garante o menor
-  número de movimentos.
+- A **estratégia por camadas** (N = 4, 5 e 6) é rápida, mas não garante o
+  menor número de movimentos: no 4×4, por exemplo, as soluções ficam entre
+  70 e 110 movimentos, enquanto a mínima costuma ficar entre 30 e 40.
 
 ## Materiais consultados
 

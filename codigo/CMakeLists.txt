@@ -15,14 +15,13 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # --- Biblioteca com a logica do projeto ---
-# Tabuleiro, estruturas de dados (Fila, Pilha, Tabela Hash, Lista ordenada),
+# Tabuleiro, estruturas de dados (Fila, Pilha, Tabela Hash),
 # Solucionador, Imagem (PPM) e validacao da entrada.
 add_library(nucleo
     Tabuleiro.cpp
     Fila.cpp
     Pilha.cpp
     TabelaHash.cpp
-    ListaOrdenada.cpp
     Solucionador.cpp
     Imagem.cpp
     Entrada.cpp)
@@ -45,9 +44,6 @@ target_link_libraries(testes_pilha PRIVATE nucleo)
 add_executable(testes_hash testes_hash.cpp)
 target_link_libraries(testes_hash PRIVATE nucleo)
 
-add_executable(testes_lista testes_lista.cpp)
-target_link_libraries(testes_lista PRIVATE nucleo)
-
 add_executable(testes_solucionador testes_solucionador.cpp)
 target_link_libraries(testes_solucionador PRIVATE nucleo)
 
@@ -66,7 +62,6 @@ add_test(NAME tabuleiro      COMMAND testes)
 add_test(NAME fila           COMMAND testes_fila)
 add_test(NAME pilha          COMMAND testes_pilha)
 add_test(NAME tabela_hash    COMMAND testes_hash)
-add_test(NAME lista_ordenada COMMAND testes_lista)
 add_test(NAME solucionador   COMMAND testes_solucionador)
 add_test(NAME imagem         COMMAND testes_imagem)
 add_test(NAME entrada        COMMAND testes_entrada)

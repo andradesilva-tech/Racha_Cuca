@@ -47,7 +47,7 @@ void testeJaResolvido() {
 
     criarTabuleiro(t, 4);
     criarSolucao(s);
-    verificar(resolverAEstrela(t, s) && s.quantidade == 0, "A* em 4x4 resolvido: 0 movimentos");
+    verificar(resolverCamadas(t, s) && s.quantidade == 0, "camadas em 4x4 resolvido: 0 movimentos");
     liberarSolucao(s);
     destruirTabuleiro(t);
 
@@ -90,48 +90,31 @@ void testeBFS() {
     }
 }
 
-void testeBFSeAEstrelaIguais() {
-    cout << "== BFS e A* acham o MESMO numero minimo de movimentos (3x3) ==\n";
-    // As duas estrategias sao otimas, entao o tamanho tem que bater.
+void testeBFSMinima() {
+    cout << "== BFS acha a solucao minima (3x3) ==\n";
+    // O proprio embaralhamento (ao contrario) ja e uma solucao; a da BFS,
+    // por ser a menor, nunca pode ser mais longa que ele. E as camadas,
+    // que nao sao otimas, nunca podem ser mais curtas que a BFS.
     for (int semente = 1; semente <= 10; semente++) {
         srand(100 + semente);
         Tabuleiro t;
         criarTabuleiro(t, 3);
-        embaralhar(t, 60);
-        Solucao sBFS, sA;
+        int feitos = embaralhar(t, 60);
+        Solucao sBFS, sCamadas;
         criarSolucao(sBFS);
-        criarSolucao(sA);
+        criarSolucao(sCamadas);
         resolverBFS(t, sBFS);
-        resolverAEstrela(t, sA);
-        verificar(sBFS.quantidade == sA.quantidade, "BFS e A* com o mesmo tamanho");
-        verificar(solucaoValida(t, sA), "A* em 3x3: solucao valida");
+        resolverCamadas(t, sCamadas);
+        verificar(sBFS.quantidade <= feitos, "BFS nao usa mais movimentos que o embaralhamento");
+        verificar(sBFS.quantidade <= sCamadas.quantidade, "BFS nunca e mais longa que as camadas");
         liberarSolucao(sBFS);
-        liberarSolucao(sA);
-        destruirTabuleiro(t);
-    }
-}
-
-void testeAEstrela() {
-    cout << "== A* para N = 4 ==\n";
-    for (int semente = 1; semente <= 5; semente++) {
-        srand(200 + semente);
-        Tabuleiro t;
-        criarTabuleiro(t, 4);
-        int feitos = embaralhar(t, 40);
-        Solucao s;
-        criarSolucao(s);
-        verificar(resolverAEstrela(t, s), "A* encontra a solucao");
-        verificar(solucaoValida(t, s), "A*: movimentos validos e tabuleiro resolvido");
-        // O proprio embaralhamento (ao contrario) ja e uma solucao; a do A*,
-        // por ser a menor, nunca pode ser mais longa que ele.
-        verificar(s.quantidade <= feitos, "A* nao usa mais movimentos que o embaralhamento");
-        liberarSolucao(s);
+        liberarSolucao(sCamadas);
         destruirTabuleiro(t);
     }
 }
 
 void testeCamadas() {
-    cout << "== Camadas para N = 5 e 6 (e tambem 3 e 4, para conferir) ==\n";
+    cout << "== Camadas para N = 4, 5 e 6 (e tambem 3, para conferir) ==\n";
     for (int n = 3; n <= 6; n++) {
         for (int semente = 1; semente <= 8; semente++) {
             srand(300 + 10 * n + semente);
@@ -151,7 +134,7 @@ void testeCamadas() {
 void testeResolverEscolhe() {
     cout << "== resolver() escolhe a estrategia certa para cada N ==\n";
     // Estrategia esperada para N = 2, 3, 4, 5 e 6 (posicao 0 = N 2).
-    int esperada[5] = {ESTRATEGIA_BFS, ESTRATEGIA_BFS, ESTRATEGIA_AESTRELA,
+    int esperada[5] = {ESTRATEGIA_BFS, ESTRATEGIA_BFS, ESTRATEGIA_CAMADAS,
                        ESTRATEGIA_CAMADAS, ESTRATEGIA_CAMADAS};
     for (int n = 2; n <= 6; n++) {
         srand(400 + n);
@@ -168,42 +151,13 @@ void testeResolverEscolhe() {
     }
 }
 
-void testePlanoB() {
-    cout << "== 4x4 muito embaralhado: se o A* desistir, as camadas resolvem ==\n";
-    // Com 100 movimentos aleatorios, alguns embaralhamentos sao dificeis
-    // demais para o A* dentro do limite de estados. O resolver nao pode
-    // ficar sem resposta: tem que cair para a estrategia por camadas.
-    srand(1);
-    Tabuleiro t;
-    criarTabuleiro(t, 4);
-    embaralhar(t, 100);
-
-    Solucao soA;
-    criarSolucao(soA);
-    bool aEstrelaConseguiu = resolverAEstrela(t, soA);
-    liberarSolucao(soA);
-
-    Solucao s;
-    criarSolucao(s);
-    int estrategia = resolver(t, s);
-    if (aEstrelaConseguiu) {
-        verificar(estrategia == ESTRATEGIA_AESTRELA, "se o A* consegue, o resolver usa o A*");
-    } else {
-        verificar(estrategia == ESTRATEGIA_CAMADAS, "se o A* desiste, o resolver usa as camadas");
-    }
-    verificar(solucaoValida(t, s), "a solucao do plano B e valida");
-    liberarSolucao(s);
-    destruirTabuleiro(t);
-}
-
 void testeLimites() {
-    cout << "== BFS e A* recusam N maior que 4 ==\n";
+    cout << "== BFS completa recusa N maior que 4 ==\n";
     Tabuleiro t;
     criarTabuleiro(t, 5);
     Solucao s;
     criarSolucao(s);
     verificar(!resolverBFS(t, s), "BFS recusa 5x5");
-    verificar(!resolverAEstrela(t, s), "A* recusa 5x5");
     liberarSolucao(s);
     destruirTabuleiro(t);
 }
@@ -213,11 +167,9 @@ int main() {
     testeJaResolvido();
     testeUmMovimento();
     testeBFS();
-    testeBFSeAEstrelaIguais();
-    testeAEstrela();
+    testeBFSMinima();
     testeCamadas();
     testeResolverEscolhe();
-    testePlanoB();
     testeLimites();
 
     cout << "\n------------------------------------------\n";

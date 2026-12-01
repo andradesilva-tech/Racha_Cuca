@@ -86,7 +86,7 @@ int movimentosDeEmbaralhamento(int n) {
     if (n == 2) {
         return 15;
     }
-    if (n <= 4) {
+    if (n == 3) {
         return 40;
     }
     return 200;

@@ -2,16 +2,11 @@
 #include "Fila.h"
 #include "Pilha.h"
 #include "TabelaHash.h"
-#include "ListaOrdenada.h"
 #include <cstdlib>
 
 // Tamanhos primos espalham melhor as chaves na hash.
 const int TAMANHO_HASH_BFS = 200003;      // o 3x3 tem no maximo 181.440 estados
-const int TAMANHO_HASH_AESTRELA = 1000003;
 const int TAMANHO_HASH_CAMADAS = 100003;
-
-// Acima disso o A* desiste, para nao esgotar a memoria.
-const int LIMITE_NOS_AESTRELA = 2000000;
 
 // ---------- Solucao ----------
 
@@ -48,7 +43,7 @@ void liberarSolucao(Solucao &s) {
 }
 
 // ---------- Nos da busca ----------
-// Cada estado descoberto vira um No guardado em VetorNos. Fila, Lista e Hash
+// Cada estado descoberto vira um No guardado em VetorNos. Fila e Hash
 // guardam so o indice do no nesse vetor.
 
 struct No {
@@ -56,7 +51,6 @@ struct No {
     int g;                      // movimentos desde o inicio
     int pai;                    // indice do no anterior (-1 = inicial)
     int movimento;              // movimento que levou do pai ate aqui
-    bool fechado;               // A*: ja foi expandido
 };
 
 struct VetorNos {
@@ -93,7 +87,6 @@ static int adicionarNo(VetorNos &v, unsigned long long codigo, int g, int pai, i
     v.nos[indice].g = g;
     v.nos[indice].pai = pai;
     v.nos[indice].movimento = movimento;
-    v.nos[indice].fechado = false;
     v.quantidade++;
     return indice;
 }
@@ -120,7 +113,7 @@ static void montarCaminho(const VetorNos &v, int indice, Solucao &s) {
     liberarPilha(pilha);
 }
 
-// ---------- Codificacao (BFS e A*) ----------
+// ---------- Codificacao (BFS) ----------
 // As pecas viram "digitos" de um numero na base n*n.
 // Ex.: N = 2 (base 4), pecas 1 2 3 0 -> 1*64 + 2*16 + 3*4 + 0 = 108.
 // Ate N = 4 o numero cabe num unsigned long long; N = 5 e 6 nao cabem.
@@ -198,108 +191,7 @@ bool resolverBFS(const Tabuleiro &inicial, Solucao &s) {
     return achou;
 }
 
-// ---------- A* (N = 4) ----------
-// f = g + h, onde g = movimentos feitos e h = distancia de Manhattan (soma de
-// quantas linhas + colunas cada peca esta longe do seu lugar). O A* sempre
-// expande o de menor f. Como h nunca passa do que realmente falta, a solucao
-// encontrada e a mais curta.
-
-static int distanciaManhattan(const Tabuleiro &t) {
-    int n = t.n;
-    int soma = 0;
-    for (int i = 0; i < n * n; i++) {
-        int valor = t.pecas[i];
-        if (valor != VAZIO) {
-            int destino = valor - 1;
-            int difLinha = i / n - destino / n;
-            if (difLinha < 0) {
-                difLinha = -difLinha;
-            }
-            int difColuna = i % n - destino % n;
-            if (difColuna < 0) {
-                difColuna = -difColuna;
-            }
-            soma = soma + difLinha + difColuna;
-        }
-    }
-    return soma;
-}
-
-// Em empate com o primeiro, a lista poe o mais novo na frente: o A* segue
-// fundo no caminho promissor antes de abrir outros com o mesmo f.
-static int prioridadeAEstrela(int g, int h) {
-    return g + h;
-}
-
-bool resolverAEstrela(const Tabuleiro &inicial, Solucao &s) {
-    if (inicial.n > 4) {
-        return false;
-    }
-    Tabuleiro t;
-    criarTabuleiroComEstado(t, inicial.n, inicial.pecas);
-
-    VetorNos v;
-    criarVetorNos(v);
-    TabelaHash vistos;
-    criarTabelaHash(vistos, TAMANHO_HASH_AESTRELA);
-    ListaOrdenada abertos;                   // descobertos e ainda nao expandidos
-    criarLista(abertos);
-
-    int raiz = adicionarNo(v, codificar(t), 0, -1, 0);
-    inserirHash(vistos, v.nos[raiz].codigo, raiz);
-    inserirOrdenado(abertos, prioridadeAEstrela(0, distanciaManhattan(t)), raiz);
-
-    bool achou = false;
-    int prioridade, atual;
-    while (!achou && v.quantidade < LIMITE_NOS_AESTRELA
-           && removerPrimeiro(abertos, prioridade, atual)) {
-        // Um no pode entrar mais de uma vez na lista (quando aparece um caminho
-        // mais curto ate ele). Se ja foi expandido, esta copia e velha.
-        if (v.nos[atual].fechado) {
-            continue;
-        }
-        v.nos[atual].fechado = true;
-
-        decodificar(t, v.nos[atual].codigo);
-        if (estaResolvido(t)) {
-            montarCaminho(v, atual, s);
-            achou = true;
-        } else {
-            int gNovo = v.nos[atual].g + 1;
-            int movimentos[4];
-            int qtd = movimentosValidos(t, movimentos);
-            for (int k = 0; k < qtd; k++) {
-                aplicarMovimento(t, movimentos[k]);
-                unsigned long long codigo = codificar(t);
-                int indice;
-                if (buscarHash(vistos, codigo, indice)) {
-                    // Ja conhecido: atualiza so se o caminho novo for mais curto.
-                    if (!v.nos[indice].fechado && gNovo < v.nos[indice].g) {
-                        v.nos[indice].g = gNovo;
-                        v.nos[indice].pai = atual;
-                        v.nos[indice].movimento = movimentos[k];
-                        inserirOrdenado(abertos,
-                                        prioridadeAEstrela(gNovo, distanciaManhattan(t)), indice);
-                    }
-                } else {
-                    indice = adicionarNo(v, codigo, gNovo, atual, movimentos[k]);
-                    inserirHash(vistos, codigo, indice);
-                    inserirOrdenado(abertos,
-                                    prioridadeAEstrela(gNovo, distanciaManhattan(t)), indice);
-                }
-                aplicarMovimento(t, movimentos[k]);          // desfaz
-            }
-        }
-    }
-
-    liberarLista(abertos);
-    liberarTabelaHash(vistos);
-    liberarVetorNos(v);
-    destruirTabuleiro(t);
-    return achou;
-}
-
-// ---------- Camadas (N = 5 e 6) ----------
+// ---------- Camadas (N = 4, 5 e 6) ----------
 // Arruma a linha de cima e a coluna da esquerda e trava essas casas. Sobra um
 // tabuleiro menor; repete ate sobrar o 2x2 do canto, resolvido por ultimo.
 // Cada encaixe e uma BFS pequena cujo estado e so a posicao do vazio e das
@@ -505,6 +397,9 @@ bool resolverCamadas(const Tabuleiro &inicial, Solucao &s) {
 }
 
 // ---------- Escolha da estrategia ----------
+// N = 2 e 3: BFS completa (ate 181.440 estados, cabe na memoria).
+// N >= 4: o espaco de estados e grande demais para uma BFS completa
+// (o 4x4 tem cerca de 10 trilhoes), entao usa camadas.
 
 int resolver(const Tabuleiro &t, Solucao &s) {
     if (t.n <= 3) {
@@ -512,14 +407,6 @@ int resolver(const Tabuleiro &t, Solucao &s) {
             return ESTRATEGIA_BFS;
         }
         return ESTRATEGIA_NENHUMA;
-    }
-    if (t.n == 4) {
-        if (resolverAEstrela(t, s)) {
-            return ESTRATEGIA_AESTRELA;
-        }
-        // A* estourou o limite: limpa 's' e tenta por camadas.
-        liberarSolucao(s);
-        criarSolucao(s);
     }
     if (resolverCamadas(t, s)) {
         return ESTRATEGIA_CAMADAS;
@@ -530,9 +417,6 @@ int resolver(const Tabuleiro &t, Solucao &s) {
 const char *nomeEstrategia(int estrategia) {
     if (estrategia == ESTRATEGIA_BFS) {
         return "busca em largura (BFS)";
-    }
-    if (estrategia == ESTRATEGIA_AESTRELA) {
-        return "A* com distancia de Manhattan";
     }
     if (estrategia == ESTRATEGIA_CAMADAS) {
         return "estrategia por camadas";

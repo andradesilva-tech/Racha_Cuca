@@ -93,9 +93,6 @@ int movimentosDeEmbaralhamento(int n) {
     if (n == 3) {
         return 40;
     }
-    if (n == 4) {
-        return 40;
-    }
     return 200;
 }
 
@@ -135,10 +132,6 @@ int main() {
         destruirTabuleiro(t);
         liberarPecas(pecas, n);
         return 1;
-    }
-    if (n == 4 && estrategia == ESTRATEGIA_CAMADAS) {
-        cout << "(O A* passou do limite de estados neste embaralhamento;"
-             << " foi usada a estrategia por camadas.)\n";
     }
     cout << "Solucao encontrada com " << s.quantidade << " movimentos, usando "
          << nomeEstrategia(estrategia) << ".\n";
