@@ -1,4 +1,5 @@
-// Testes da validacao de entrada: textos que nao sao numero e N nao aceito.
+// Testes da validacao de entrada: textos que nao sao numero, N nao aceito,
+// opcoes do menu, respostas s/n e comandos do modo jogar.
 #include "Entrada.h"
 #include <iostream>
 using namespace std;
@@ -50,11 +51,49 @@ void testeNAceito() {
     verificar(!nAceito(100), "N = 100 nao e aceito");
 }
 
+void testeOpcaoMenu() {
+    cout << "== Opcoes do menu ==\n";
+    verificar(opcaoMenuAceita(OPCAO_SAIR), "0 (sair) e aceito");
+    verificar(opcaoMenuAceita(OPCAO_AUTOMATICO), "1 (automatico) e aceito");
+    verificar(opcaoMenuAceita(OPCAO_JOGAR), "2 (jogar) e aceito");
+    verificar(!opcaoMenuAceita(3), "3 nao existe");
+    verificar(!opcaoMenuAceita(-1), "-1 nao existe");
+}
+
+void testeSimNao() {
+    cout << "== Respostas s/n ==\n";
+    bool sim = false;
+    verificar(respostaSimNao("s", sim) && sim, "\"s\" e sim");
+    verificar(respostaSimNao("SIM", sim) && sim, "\"SIM\" e sim");
+    verificar(respostaSimNao("n", sim) && !sim, "\"n\" e nao");
+    verificar(respostaSimNao("Nao", sim) && !sim, "\"Nao\" e nao");
+    verificar(!respostaSimNao("talvez", sim), "\"talvez\" e recusado");
+    verificar(!respostaSimNao("", sim), "texto vazio e recusado");
+    verificar(!respostaSimNao("si", sim), "\"si\" e recusado");
+}
+
+void testeComandosJogo() {
+    cout << "== Comandos do modo jogar ==\n";
+    int peca = 0;
+    verificar(interpretarComando("7", peca) == COMANDO_PECA && peca == 7, "\"7\" e a peca 7");
+    verificar(interpretarComando("d", peca) == COMANDO_DICA, "\"d\" e dica");
+    verificar(interpretarComando("U", peca) == COMANDO_DESFAZER, "\"U\" (maiuscula) e desfazer");
+    verificar(interpretarComando("r", peca) == COMANDO_DESISTIR, "\"r\" e desistir");
+    verificar(interpretarComando("s", peca) == COMANDO_SALVAR, "\"s\" e salvar");
+    verificar(interpretarComando("q", peca) == COMANDO_SAIR, "\"q\" e sair");
+    verificar(interpretarComando("x", peca) == COMANDO_INVALIDO, "\"x\" e invalido");
+    verificar(interpretarComando("dd", peca) == COMANDO_INVALIDO, "\"dd\" e invalido");
+    verificar(interpretarComando("3.5", peca) == COMANDO_INVALIDO, "\"3.5\" e invalido");
+}
+
 int main() {
     cout << "Executando testes da Entrada\n\n";
     testeNumerosValidos();
     testeTextosInvalidos();
     testeNAceito();
+    testeOpcaoMenu();
+    testeSimNao();
+    testeComandosJogo();
 
     cout << "\n------------------------------------------\n";
     cout << "Verificacoes: " << totalVerificacoes
