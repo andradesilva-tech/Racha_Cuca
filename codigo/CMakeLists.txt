@@ -14,9 +14,15 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Tipo de build" FORCE)
 endif()
 
+# Avisos do compilador ligados: o projeto deve compilar sem nenhum aviso.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra)
+endif()
+
 # --- Biblioteca com a logica do projeto ---
 # Tabuleiro, estruturas de dados (Fila, Pilha, Tabela Hash),
-# Solucionador, Imagem (PPM) e validacao da entrada.
+# Solucionador, Imagem (PPM), validacao da entrada, imagens dos passos
+# e logica do modo jogar.
 add_library(nucleo
     Tabuleiro.cpp
     Fila.cpp
@@ -24,7 +30,9 @@ add_library(nucleo
     TabelaHash.cpp
     Solucionador.cpp
     Imagem.cpp
-    Entrada.cpp)
+    Entrada.cpp
+    Passos.cpp
+    Jogo.cpp)
 target_include_directories(nucleo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # --- Executavel principal do simulador ---
@@ -56,6 +64,12 @@ target_link_libraries(testes_entrada PRIVATE nucleo)
 add_executable(testes_integracao testes_integracao.cpp)
 target_link_libraries(testes_integracao PRIVATE nucleo)
 
+add_executable(testes_jogo testes_jogo.cpp)
+target_link_libraries(testes_jogo PRIVATE nucleo)
+
+add_executable(testes_passos testes_passos.cpp)
+target_link_libraries(testes_passos PRIVATE nucleo)
+
 # Integracao com CTest: 'ctest' na pasta de build executa todos.
 enable_testing()
 add_test(NAME tabuleiro      COMMAND testes)
@@ -66,3 +80,5 @@ add_test(NAME solucionador   COMMAND testes_solucionador)
 add_test(NAME imagem         COMMAND testes_imagem)
 add_test(NAME entrada        COMMAND testes_entrada)
 add_test(NAME integracao     COMMAND testes_integracao)
+add_test(NAME jogo           COMMAND testes_jogo)
+add_test(NAME passos         COMMAND testes_passos)
